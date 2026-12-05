@@ -1,5 +1,10 @@
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine};
 use serde::Serialize;
+use serde_json::{json, Value};
+#[cfg(windows)]
+use keyring::Entry;
+#[cfg(windows)]
+use std::time::Duration;
 use std::{io::Cursor, thread, time::Duration};
 use xcap::{image::{DynamicImage, ImageFormat}, Monitor};
 use tauri::{
@@ -139,6 +144,111 @@ struct CapturedSelection {
     image_height: u32,
 }
 
+
+const KEYRING_SERVICE: &str = "com.iyobtech.claritylens";
+const KEYRING_ACCOUNT: &str = "openai_api_key";
+
+#[tauri::command]
+fn has_openai_api_key() -> Result<bool, String> {
+    #[cfg(windows)] {
+        let entry = Entry::new(KEYRING_SERVICE, KEYRING_ACCOUNT).map_err(|e| e.to_string())?;
+        return match entry.get_password() {
+            Ok(_) => Ok(true),
+            Err(keyring::Error::NoEntry) => Ok(false),
+            Err(error) => Err(format!("Could not read the Windows credential: {error}")),
+        };
+    }
+    #[cfg(not(windows))] { Ok(false) }
+}
+
+#[tauri::command]
+fn save_openai_api_key(api_key: String) -> Result<(), String> {
+    let value = api_key.trim();
+    if value.is_empty() || value.len() > 512 || value.chars().any(char::is_control) {
+        return Err("Enter a valid API key.".into());
+    }
+    #[cfg(windows)] {
+        let entry = Entry::new(KEYRING_SERVICE, KEYRING_ACCOUNT).map_err(|e| e.to_string())?;
+        entry.set_password(value).map_err(|e| format!("Could not save the credential in Windows Credential Manager: {e}"))?;
+        return Ok(());
+    }
+    #[cfg(not(windows))] { Err("Secure API-key storage is currently supported on Windows only.".into()) }
+}
+
+#[tauri::command]
+fn remove_openai_api_key() -> Result<(), String> {
+    #[cfg(windows)] {
+        let entry = Entry::new(KEYRING_SERVICE, KEYRING_ACCOUNT).map_err(|e| e.to_string())?;
+        return match entry.delete_credential() {
+            Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+            Err(error) => Err(format!("Could not remove the saved credential: {error}")),
+        };
+    }
+    #[cfg(not(windows))] { Ok(()) }
+}
+
+#[tauri::command]
+async fn analyze_with_openai(image_data: String, prompt: String, ocr_text: Option<String>) -> Result<String, String> {
+    if !image_data.starts_with("data:image/png;base64,") || image_data.len() > 20 * 1024 * 1024 {
+        return Err("The selected image is invalid or too large. Capture a smaller region and try again.".into());
+    }
+    let question = prompt.trim();
+    if question.is_empty() || question.len() > 4000 {
+        return Err("Enter a question of up to 4,000 characters.".into());
+    }
+    #[cfg(windows)] {
+        let entry = Entry::new(KEYRING_SERVICE, KEYRING_ACCOUNT).map_err(|e| e.to_string())?;
+        let api_key = entry.get_password().map_err(|_| "Save your OpenAI API key first in AI settings.".to_string())?;
+        let mut user_text = question.to_string();
+        if let Some(text) = ocr_text.filter(|text| !text.trim().is_empty()) {
+            user_text.push_str("\n\nText extracted locally from the same image (may contain OCR errors):\n");
+            user_text.push_str(&text.chars().take(12000).collect::<String>());
+        }
+        let client = reqwest::Client::builder()
+            .timeout(Duration::from_secs(90))
+            .build()
+            .map_err(|e| format!("Could not initialize the secure network client: {e}"))?;
+        let response = client.post("https://api.openai.com/v1/responses")
+            .bearer_auth(api_key)
+            .json(&json!({
+                "model": "gpt-6.2-astra",
+                "store": false,
+                "input": [{
+                    "role": "user",
+                    "content": [
+                        {"type": "input_text", "text": user_text},
+                        {"type": "input_image", "image_url": image_data, "detail": "auto"}
+                    ]
+                }]
+            }))
+            .send().await.map_err(|e| format!("Could not reach the AI service: {e}"))?;
+        let status = response.status();
+        let body: Value = response.json().await.map_err(|e| format!("Could not read the AI response: {e}"))?;
+        if !status.is_success() {
+            let message = body.get("error").and_then(|v| v.get("message")).and_then(Value::as_str).unwrap_or("The AI provider rejected the request.");
+            return Err(format!("AI request failed (HTTP {}): {}", status.as_u16(), message));
+        }
+        if let Some(output) = body.get("output_text").and_then(Value::as_str) {
+            if !output.trim().is_empty() { return Ok(output.to_string()); }
+        }
+        let mut chunks = Vec::new();
+        if let Some(items) = body.get("output").and_then(Value::as_array) {
+            for item in items {
+                if let Some(contents) = item.get("content").and_then(Value::as_array) {
+                    for content in contents {
+                        if content.get("type").and_then(Value::as_str) == Some("output_text") {
+                            if let Some(text) = content.get("text").and_then(Value::as_str) { chunks.push(text); }
+                        }
+                    }
+                }
+            }
+        }
+        if chunks.is_empty() { Err("The AI provider returned no readable text. Please try again.".into()) }
+        else { Ok(chunks.join("\n\n")) }
+    }
+    #[cfg(not(windows))] { Err("AI vision is currently supported in the Windows desktop build only.".into()) }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let shortcut_plugin = tauri_plugin_global_shortcut::Builder::new()
@@ -154,7 +264,11 @@ pub fn run() {
         .plugin(shortcut_plugin)
         .invoke_handler(tauri::generate_handler![
             open_selection_overlay,
-            complete_selection
+            complete_selection,
+            has_openai_api_key,
+            save_openai_api_key,
+            remove_openai_api_key,
+            analyze_with_openai
         ])
         .setup(|app| {
             app.global_shortcut().register("ctrl+shift+space")?;
