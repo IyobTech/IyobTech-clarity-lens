@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
+import type {PointerEvent as ReactPointerEvent} from 'react';
 import {invoke} from '@tauri-apps/api/core';
 import {getCurrentWindow} from '@tauri-apps/api/window';
 import {X, ScanSearch} from 'lucide-react';
@@ -17,7 +18,7 @@ export default function SelectionOverlay(){
     return ()=>window.removeEventListener('keydown',onKey);
   },[]);
 
-  const point=(event:React.PointerEvent<HTMLDivElement>)=>{
+  const point=(event:ReactPointerEvent<HTMLDivElement>)=>{
     const bounds=surface.current?.getBoundingClientRect();
     return {x:Math.max(0,Math.min(event.clientX-(bounds?.left??0),bounds?.width??window.innerWidth)),y:Math.max(0,Math.min(event.clientY-(bounds?.top??0),bounds?.height??window.innerHeight))};
   };
