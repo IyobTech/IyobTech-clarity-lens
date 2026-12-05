@@ -1,8 +1,8 @@
 # Clarity Lens
 
-**Clarity Lens** is a privacy-first Windows desktop visual exploration assistant. Its goal is to let people deliberately select a screen region and then search, extract text, and understand that content with AI.
+**Clarity Lens** is a privacy-first Windows desktop visual exploration assistant. Select a region of your screen and inspect it locally before deciding what to do next.
 
-> **Development status:** early prototype. The web landing page builds successfully in GitHub Actions. The Tauri desktop implementation is being developed and is not yet a published, user-tested Windows application.
+> **Development status:** early prototype. The website type-checks and builds in GitHub Actions. The Tauri app now has a global shortcut, tray controls, a selection overlay, and a local still-image capture path. The Windows application has not yet been manually tested on a user's machine or published as a release.
 
 ## Implemented foundation
 - React + TypeScript + Vite website.
@@ -10,13 +10,20 @@
 - Windows global shortcut registration: `Ctrl + Shift + Space`.
 - System-tray menu actions to open the app, start region selection, or quit.
 - Transparent, always-on-top selection window with drag rectangle and Escape/cancel controls.
-- CI checks for the website and a Windows desktop build.
+- Native still-image capture of the selected region using XCap.
+- Local PNG preview returned to the app; no automatic upload or cloud storage.
+- GitHub Actions checks for the website and Windows desktop build.
 
-The selection prototype currently reports the selected rectangle's window-relative coordinates. **It does not yet capture the underlying desktop pixels or produce a screenshot.** Multi-monitor/DPI-aware coordinate mapping is still planned.
+## Current capture limitations
+- The current selection window targets the primary display. Multi-monitor targeting and per-monitor DPI mapping are not yet implemented.
+- Capture uses the primary monitor's scale factor and clamps coordinates to its bounds.
+- The capture overlay is hidden before the still image is taken so it is not included in the screenshot.
+- Protected or OS-blocked surfaces are not bypassed. Capture can fail where Windows or an application blocks it.
+- OCR, image annotation, clipboard export, AI processing, and visual search are not implemented yet.
 
 ## Planned capabilities
-- Native screen-region capture with preview, cancel and recapture.
-- Image crop, resize, annotation, clipboard and export.
+- Multi-monitor selection and DPI-aware coordinate mapping.
+- Crop/resize, annotation, clipboard and export controls.
 - OCR and editable extracted text.
 - Supported user-mediated visual-search handoff and web text search.
 - AI vision explanations, translation, summaries and follow-up questions.
@@ -28,7 +35,8 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for prerequisites and commands.
 
 ## Privacy and security
 - No continuous screen recording, keylogging, or covert monitoring.
-- No screenshot upload without an explicit user action.
+- A capture begins only after the user invokes Clarity Lens and selects a region.
+- Captures remain in the local app session unless the user later chooses an export or external action.
 - Do not bypass protected surfaces or exam/proctoring controls.
 - Never place provider secrets in frontend code, Git history, or installers.
 - Optional cloud history must remain opt-in and protected by row-level security.
