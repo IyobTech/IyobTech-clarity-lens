@@ -35,7 +35,7 @@ export default function SelectionOverlay(){
   const finish=async()=>{
     if(!rect||rect.width<4||rect.height<4){setDragging(false);origin.current=null;setRect(null);return;}
     try{await invoke('complete_selection',{region:rect});await getCurrentWindow().close();}
-    catch(error){console.error('Could not submit selected region',error);setDragging(false);}
+    catch(error){console.error('Could not capture selected region',error);setDragging(false);await getCurrentWindow().show();}
   };
   return <main className="selection-screen" ref={surface} onPointerDown={start} onPointerMove={move} onPointerUp={()=>{if(dragging)void finish();}}>
     <div className="selection-instructions"><span className="selection-logo"><ScanSearch size={17}/></span><div><b>Select an area to explore</b><small>Drag around a region · Esc to cancel</small></div><button aria-label="Cancel selection" onClick={()=>void getCurrentWindow().close()}><X size={18}/></button></div>
