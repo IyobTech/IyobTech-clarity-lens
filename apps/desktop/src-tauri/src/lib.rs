@@ -3,14 +3,57 @@ use serde::Serialize;
 use serde_json::{json, Value};
 #[cfg(windows)]
 use keyring::Entry;
-use std::{io::Cursor, thread, time::Duration};
+use std::{io::Cursor, sync::{Mutex, OnceLock}, thread, time::{Duration, Instant}};
 use xcap::{image::{DynamicImage, ImageFormat}, Monitor};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
     AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder,
 };
-use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+#[cfg(windows)]
+use windows_sys::Win32::{Foundation::{LPARAM, WPARAM, LRESULT}, System::LibraryLoader::GetModuleHandleW, UI::WindowsAndMessaging::{CallNextHookEx, GetMessageW, SetWindowsHookExW, UnhookWindowsHookEx, MSLLHOOKSTRUCT, MSG, WH_MOUSE_LL, WM_RBUTTONDOWN}};
+
+#[cfg(windows)]
+static HOOK_APP: OnceLock<AppHandle> = OnceLock::new();
+#[cfg(windows)]
+static LAST_CORNER_RIGHT_CLICK: Mutex<Option<Instant>> = Mutex::new(None);
+
+
+#[cfg(windows)]
+unsafe extern "system" fn low_level_mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    if code >= 0 && wparam as u32 == WM_RBUTTONDOWN {
+        let mouse = *(lparam as *const MSLLHOOKSTRUCT);
+        // Observe only right-button presses in a 32x32 px activation target.
+        // No coordinates outside this tiny corner, clicks, keys or content are retained.
+        if mouse.pt.x >= 0 && mouse.pt.y >= 0 && mouse.pt.x < 32 && mouse.pt.y < 32 {
+            let now = Instant::now();
+            let mut last = LAST_CORNER_RIGHT_CLICK.lock().unwrap_or_else(|e| e.into_inner());
+            let is_double = last.map(|previous| now.duration_since(previous) <= Duration::from_millis(500)).unwrap_or(false);
+            *last = if is_double { None } else { Some(now) };
+            if is_double {
+                if let Some(app) = HOOK_APP.get() {
+                    let _ = open_overlay(app);
+                }
+            }
+        } else {
+            *LAST_CORNER_RIGHT_CLICK.lock().unwrap_or_else(|e| e.into_inner()) = None;
+        }
+    }
+    CallNextHookEx(std::ptr::null_mut(), code, wparam, lparam)
+}
+
+#[cfg(windows)]
+fn start_corner_mouse_trigger(app: AppHandle) {
+    let _ = HOOK_APP.set(app);
+    thread::spawn(|| unsafe {
+        let module = GetModuleHandleW(std::ptr::null());
+        let hook = SetWindowsHookExW(WH_MOUSE_LL, Some(low_level_mouse_proc), module, 0);
+        if hook.is_null() { return; }
+        let mut message: MSG = std::mem::zeroed();
+        while GetMessageW(&mut message, std::ptr::null_mut(), 0, 0) > 0 {}
+        UnhookWindowsHookEx(hook);
+    });
+}
 
 #[derive(Clone, Serialize)]
 struct SelectedRegion {
@@ -249,17 +292,8 @@ async fn analyze_with_openai(image_data: String, prompt: String, ocr_text: Optio
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let shortcut_plugin = tauri_plugin_global_shortcut::Builder::new()
-        .with_handler(|app, _shortcut, event| {
-            if event.state == ShortcutState::Pressed {
-                let _ = open_overlay(app);
-            }
-        })
-        .build();
-
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .plugin(shortcut_plugin)
         .invoke_handler(tauri::generate_handler![
             open_selection_overlay,
             complete_selection,
@@ -269,7 +303,8 @@ pub fn run() {
             analyze_with_openai
         ])
         .setup(|app| {
-            app.global_shortcut().register("ctrl+shift+space")?;
+            #[cfg(windows)]
+            start_corner_mouse_trigger(app.handle().clone());
 
             let show = MenuItem::with_id(app, "show", "Open Clarity Lens", true, None::<&str>)?;
             let select = MenuItem::with_id(app, "select", "Select screen region", true, None::<&str>)?;
