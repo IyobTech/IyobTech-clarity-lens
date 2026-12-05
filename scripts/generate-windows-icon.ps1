@@ -14,7 +14,6 @@ $background = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(
 $accent = [System.Drawing.Pen]::new([System.Drawing.Color]::FromArgb(105, 231, 223), 17)
 $accent.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
 $accent.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-$graphics.FillRoundedRectangle = $null
 $graphics.FillEllipse($background, 12, 12, 232, 232)
 $graphics.DrawEllipse($accent, 48, 42, 120, 120)
 $graphics.DrawLine($accent, 151, 151, 207, 207)
