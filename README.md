@@ -30,7 +30,7 @@
 - Crop/resize, annotation, and clipboard image controls.
 - OCR and editable extracted text.
 - Supported user-mediated visual-search handoff and expanded web search tools.
-- AI vision explanations and question prompts (initial integration; follow-up conversation history is still planned).
+- AI vision explanations and in-session follow-up questions for the selected image.
 - Explicit-save local history; optional cloud sync only with consent.
 - English, Afaan Oromo and Amharic localization.
 
