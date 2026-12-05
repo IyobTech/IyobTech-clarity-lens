@@ -27,9 +27,9 @@ npm run tauri:dev
 npm run tauri:build
 ```
 
-The current desktop prototype registers `Ctrl + Shift + Space`, adds a system-tray menu, and opens a transparent, always-on-top selection window. Drag to draw a rectangle; press Escape or the close control to cancel. After selection, the overlay is hidden, XCap captures the matching region from the primary monitor, and the app shows a local PNG preview. English OCR is available through Tesseract.js; its WASM engine and language data are downloaded on first use, while the selected image is processed in the app and is not sent to an OCR service.
+The current desktop prototype registers `Ctrl + Shift + Space`, adds a system-tray menu, and opens a transparent, always-on-top selection window. Drag to draw a rectangle; press Escape or the close control to cancel. After selection, the overlay is hidden, XCap captures the matching region from the primary monitor, and the app shows a local PNG preview. English OCR is available through Tesseract.js; its WASM engine and language data are downloaded on first use, while the selected image is processed in the app and is not sent to an OCR service. The capture can be exported as a PNG, and recognized text can be copied or explicitly opened as a Google text search.
 
-**Current limitations:** selection currently targets the primary display only. The primary monitor scale factor is applied, but multi-monitor targeting and per-monitor DPI mapping are not implemented. OCR, export, and external AI processing are not part of this milestone. Captures remain local in the app session.
+**Current limitations:** selection currently targets the primary display only. The primary monitor scale factor is applied, but multi-monitor targeting and per-monitor DPI mapping are not implemented. Afaan Oromo and Amharic OCR, image annotation, image clipboard support, and external AI processing are not part of this milestone. Captures remain local unless the user explicitly exports them or opens an external search.
 
 ## Configuration and secrets
 Copy `.env.example` to `.env.local` only for public client configuration. Do not put an OpenAI secret in a `VITE_*` variable. A production provider integration must use a protected server endpoint or an OS credential store for a user-owned key.
