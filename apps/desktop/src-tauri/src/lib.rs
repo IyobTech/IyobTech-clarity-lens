@@ -14,6 +14,26 @@ struct SelectedRegion {
     height: f64,
 }
 
+fn tray_icon_image() -> tauri::image::Image<'static> {
+    let mut rgba = vec![0_u8; 32 * 32 * 4];
+    for y in 0..32_i32 {
+        for x in 0..32_i32 {
+            let dx = x - 13;
+            let dy = y - 13;
+            let radius = ((dx * dx + dy * dy) as f32).sqrt();
+            let lens_ring = (radius - 8.0).abs() < 2.0;
+            let handle = (19..=28).contains(&x)
+                && (19..=28).contains(&y)
+                && ((x - y).abs() <= 2);
+            if lens_ring || handle {
+                let offset = ((y as usize) * 32 + x as usize) * 4;
+                rgba[offset..offset + 4].copy_from_slice(&[105, 231, 223, 255]);
+            }
+        }
+    }
+    tauri::image::Image::new_owned(rgba, 32, 32)
+}
+
 fn open_overlay(app: &AppHandle) -> Result<(), String> {
     if let Some(existing) = app.get_webview_window("selection-overlay") {
         existing.set_focus().map_err(|e| e.to_string())?;
