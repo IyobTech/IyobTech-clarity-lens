@@ -12,6 +12,7 @@
 - Transparent, always-on-top selection window with drag rectangle and Escape/cancel controls.
 - Native still-image capture of the selected region using XCap.
 - Local PNG preview returned to the app; no automatic upload or cloud storage.
+- Optional English OCR using Tesseract.js, with editable extracted text and copy support.
 - GitHub Actions checks for the website and Windows desktop build.
 
 ## Current capture limitations
@@ -19,7 +20,8 @@
 - Capture uses the primary monitor's scale factor and clamps coordinates to its bounds.
 - The capture overlay is hidden before the still image is taken so it is not included in the screenshot.
 - Protected or OS-blocked surfaces are not bypassed. Capture can fail where Windows or an application blocks it.
-- OCR, image annotation, clipboard export, AI processing, and visual search are not implemented yet.
+- OCR currently supports English in the interface. Tesseract.js downloads its WebAssembly engine and language data on first use; the selected screenshot itself is processed locally and is not uploaded.
+- OCR language packs for Afaan Oromo and Amharic, image annotation, image export, AI processing, and visual search are not implemented yet.
 
 ## Planned capabilities
 - Multi-monitor selection and DPI-aware coordinate mapping.
