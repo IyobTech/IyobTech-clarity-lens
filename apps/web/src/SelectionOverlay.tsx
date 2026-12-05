@@ -22,12 +22,12 @@ export default function SelectionOverlay(){
     const bounds=surface.current?.getBoundingClientRect();
     return {x:Math.max(0,Math.min(event.clientX-(bounds?.left??0),bounds?.width??window.innerWidth)),y:Math.max(0,Math.min(event.clientY-(bounds?.top??0),bounds?.height??window.innerHeight))};
   };
-  const start=(event:React.PointerEvent<HTMLDivElement>)=>{
+  const start=(event:ReactPointerEvent<HTMLDivElement>)=>{
     if((event.target as HTMLElement).closest('button')) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     origin.current=point(event);setRect({x:origin.current.x,y:origin.current.y,width:0,height:0});setDragging(true);
   };
-  const move=(event:React.PointerEvent<HTMLDivElement>)=>{
+  const move=(event:ReactPointerEvent<HTMLDivElement>)=>{
     if(!dragging||!origin.current)return;
     const p=point(event),o=origin.current;
     setRect({x:Math.min(o.x,p.x),y:Math.min(o.y,p.y),width:Math.abs(p.x-o.x),height:Math.abs(p.y-o.y)});
