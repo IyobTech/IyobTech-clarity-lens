@@ -69,7 +69,7 @@ pub fn run() {
             complete_selection
         ])
         .setup(|app| {
-            app.global_shortcut().register("Ctrl+Shift+Space")?;
+            app.global_shortcut().register("ctrl+shift+space")?;
 
             let show = MenuItem::with_id(app, "show", "Open Clarity Lens", true, None::<&str>)?;
             let select = MenuItem::with_id(app, "select", "Select screen region", true, None::<&str>)?;
