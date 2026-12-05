@@ -8,8 +8,11 @@ on:
 concurrency:
   group: clarity-lens-ci-${{ github.ref }}
   cancel-in-progress: false
+permissions:
+  contents: read
 jobs:
   web:
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +23,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
   windows-desktop:
+    timeout-minutes: 45
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
