@@ -14,6 +14,7 @@
 - Local PNG preview returned to the app; no automatic upload or cloud storage.
 - Optional English OCR using Tesseract.js, with editable extracted text, copy, and user-triggered Google text-search handoff.
 - User-triggered PNG export of the selected local capture.
+- Opt-in OpenAI vision analysis for a selected capture, with the API key stored through Windows Credential Manager and an explicit per-capture consent checkbox.
 - GitHub Actions checks for the website and Windows desktop build.
 
 ## Current capture limitations
@@ -29,7 +30,7 @@
 - Crop/resize, annotation, and clipboard image controls.
 - OCR and editable extracted text.
 - Supported user-mediated visual-search handoff and expanded web search tools.
-- AI vision explanations, translation, summaries and follow-up questions.
+- AI vision explanations and question prompts (initial integration; follow-up conversation history is still planned).
 - Explicit-save local history; optional cloud sync only with consent.
 - English, Afaan Oromo and Amharic localization.
 
@@ -42,6 +43,7 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for prerequisites and commands.
 - Captures remain in the local app session unless the user later chooses an export or external action.
 - Do not bypass protected surfaces or exam/proctoring controls.
 - Never place provider secrets in frontend code, Git history, or installers.
+- The current Windows OpenAI integration stores the user's key in Windows Credential Manager and sends an image only after the user checks the consent box and presses Analyze. Requests use the Responses API with store=false.
 - Optional cloud history must remain opt-in and protected by row-level security.
 
 See [docs/SECURITY.md](docs/SECURITY.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
