@@ -3,8 +3,6 @@ use serde::Serialize;
 use serde_json::{json, Value};
 #[cfg(windows)]
 use keyring::Entry;
-#[cfg(windows)]
-use std::time::Duration;
 use std::{io::Cursor, thread, time::Duration};
 use xcap::{image::{DynamicImage, ImageFormat}, Monitor};
 use tauri::{
