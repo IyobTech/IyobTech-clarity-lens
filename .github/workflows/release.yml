@@ -15,6 +15,9 @@ jobs:
           node-version: 20
       - uses: dtolnay/rust-toolchain@stable
       - run: npm install
+      - name: Generate Windows application icon
+        shell: pwsh
+        run: ./scripts/generate-windows-icon.ps1
       - run: npm run tauri:build
       - name: Upload Windows installer artifacts
         uses: actions/upload-artifact@v4
