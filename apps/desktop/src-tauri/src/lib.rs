@@ -55,7 +55,7 @@ fn start_corner_mouse_trigger(app: AppHandle) {
     });
 }
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, serde::Deserialize)]
 struct SelectedRegion {
     x: f64,
     y: f64,
