@@ -67,6 +67,10 @@ fn complete_selection(app: AppHandle, region: SelectedRegion) -> Result<(), Stri
     if region.width < 2.0 || region.height < 2.0 {
         return Err("Select a larger region before continuing.".into());
     }
+    if let Some(main) = app.get_webview_window("main") {
+        let _ = main.show();
+        let _ = main.set_focus();
+    }
     app.emit("clarity-lens://region-selected", region)
         .map_err(|e| e.to_string())
 }
@@ -97,7 +101,8 @@ pub fn run() {
             let menu = Menu::with_items(app, &[&show, &select, &quit])?;
 
             TrayIconBuilder::new()
-                .menu(&menu)
+                .icon(tray_icon_image())
+            .menu(&menu)
                 .tooltip("Clarity Lens")
                 .on_menu_event(|app, event| match event.id().as_ref() {
                     "show" => {
