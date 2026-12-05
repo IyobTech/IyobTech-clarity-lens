@@ -1,1 +1,35 @@
-{"$schema":"https://schema.tauri.app/config/2","productName":"Clarity Lens","version":"0.1.0","identifier":"com.iyobtech.claritylens","build":{"beforeDevCommand":"npm run dev --workspace @clarity-lens/web","devUrl":"http://127.0.0.1:5173","beforeBuildCommand":"npm run build --workspace @clarity-lens/web","frontendDist":"../../../apps/web/dist"},"app":{"windows":[{"title":"Clarity Lens","width":1180,"height":780,"minWidth":760,"minHeight":560,"center":true}],"security":{"csp":"default-src 'self'; img-src 'self' asset: data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; connect-src ipc: http://ipc.localhost https://*.supabase.co"}},"bundle":{"active":true,"targets":["nsis","msi"]}}
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Clarity Lens",
+  "version": "0.1.0",
+  "identifier": "com.iyobtech.claritylens",
+  "build": {
+    "beforeDevCommand": "npm run dev --workspace @clarity-lens/web",
+    "devUrl": "http://127.0.0.1:5173",
+    "beforeBuildCommand": "npm run build --workspace @clarity-lens/web",
+    "frontendDist": "../../../apps/web/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Clarity Lens",
+        "width": 1180,
+        "height": 780,
+        "minWidth": 760,
+        "minHeight": 560,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' asset: data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; connect-src ipc: http://ipc.localhost https://*.supabase.co"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "icon": []
+  }
+}
