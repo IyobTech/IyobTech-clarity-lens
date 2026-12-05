@@ -1,4 +1,7 @@
+use base64::{engine::general_purpose::STANDARD as BASE64, Engine};
 use serde::Serialize;
+use std::{io::Cursor, thread, time::Duration};
+use xcap::{image::{DynamicImage, ImageFormat}, Monitor};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
@@ -64,15 +67,76 @@ fn open_selection_overlay(app: AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 fn complete_selection(app: AppHandle, region: SelectedRegion) -> Result<(), String> {
-    if region.width < 2.0 || region.height < 2.0 {
+    if region.width < 4.0 || region.height < 4.0 {
         return Err("Select a larger region before continuing.".into());
     }
+
+    let overlay = app.get_webview_window("selection-overlay");
+    if let Some(window) = &overlay {
+        window.hide().map_err(|e| format!("Could not hide selection overlay: {e}"))?;
+    }
+    // Let the compositor remove the overlay before taking the still image.
+    thread::sleep(Duration::from_millis(140));
+
+    let capture_result = (|| -> Result<CapturedSelection, String> {
+        let monitors = Monitor::all().map_err(|e| format!("Could not enumerate displays: {e}"))?;
+        let monitor = monitors
+            .into_iter()
+            .find(|monitor| monitor.is_primary().unwrap_or(false))
+            .ok_or_else(|| "No primary display was found.".to_string())?;
+        let scale = monitor.scale_factor().map_err(|e| format!("Could not read display scale: {e}"))? as f64;
+        let x = (region.x * scale).round().max(0.0) as u32;
+        let y = (region.y * scale).round().max(0.0) as u32;
+        let width = (region.width * scale).round().max(1.0) as u32;
+        let height = (region.height * scale).round().max(1.0) as u32;
+        let monitor_width = monitor.width().map_err(|e| e.to_string())?;
+        let monitor_height = monitor.height().map_err(|e| e.to_string())?;
+        if x >= monitor_width || y >= monitor_height {
+            return Err("The selected region is outside the primary display.".into());
+        }
+        let width = width.min(monitor_width - x);
+        let height = height.min(monitor_height - y);
+        if width < 2 || height < 2 {
+            return Err("The selected region is too small to capture.".into());
+        }
+        let image = monitor.capture_region(x, y, width, height)
+            .map_err(|e| format!("Screen capture failed: {e}"))?;
+        let image_width = image.width();
+        let image_height = image.height();
+        let mut png = Cursor::new(Vec::new());
+        DynamicImage::ImageRgba8(image)
+            .write_to(&mut png, ImageFormat::Png)
+            .map_err(|e| format!("Could not encode captured image: {e}"))?;
+        Ok(CapturedSelection {
+            region,
+            image_data: format!("data:image/png;base64,{}", BASE64.encode(png.into_inner())),
+            image_width,
+            image_height,
+        })
+    })();
+
+    let captured = match capture_result {
+        Ok(result) => result,
+        Err(error) => {
+            if let Some(window) = &overlay { let _ = window.show(); }
+            return Err(error);
+        }
+    };
+
     if let Some(main) = app.get_webview_window("main") {
         let _ = main.show();
         let _ = main.set_focus();
     }
-    app.emit("clarity-lens://region-selected", region)
+    app.emit("clarity-lens://region-selected", captured)
         .map_err(|e| e.to_string())
+}
+
+#[derive(Clone, Serialize)]
+struct CapturedSelection {
+    region: SelectedRegion,
+    image_data: String,
+    image_width: u32,
+    image_height: u32,
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -101,8 +165,8 @@ pub fn run() {
             let menu = Menu::with_items(app, &[&show, &select, &quit])?;
 
             TrayIconBuilder::new()
-                .icon(tray_icon_image())
-            .menu(&menu)
+                    .icon(tray_icon_image())
+                .menu(&menu)
                 .tooltip("Clarity Lens")
                 .on_menu_event(|app, event| match event.id().as_ref() {
                     "show" => {
