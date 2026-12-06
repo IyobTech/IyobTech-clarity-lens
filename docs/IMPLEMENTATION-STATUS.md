@@ -15,7 +15,7 @@ This document distinguishes repository evidence from planned work. A source file
 | Tray | Rust tray menu in `src-tauri/src/lib.rs` | Present |
 | Global shortcut | Official Tauri global-shortcut plugin; default Ctrl+Shift+Space registration in desktop UI | Implemented in source; runtime test pending |
 | Corner gesture | Windows low-level mouse hook limited to upper-left 32 × 32 px target | Present in source |
-| Region capture | XCap primary-monitor still capture | Present in source |
+| Region capture | XCap primary-monitor still capture | Present in source |\n| Selection editing | Draw, move, resize, explicit capture confirmation and cancel | Implemented in source; interaction testing pending |
 | OCR | Tesseract.js English worker | Present in frontend |
 | Google handoff | Google AI Mode link and manual PNG upload instructions | Present |
 | OpenAI vision | Responses API request using user-owned key | Present in source |
@@ -26,7 +26,7 @@ This document distinguishes repository evidence from planned work. A source file
 ## Important implementation gaps
 
 1. **Activation preferences:** replace the fixed corner target with user-configurable activation enable/disable, zone and timing preferences. The default global shortcut is now registered; add editable shortcut settings and tray controls. Ensure the mouse hook remains narrowly scoped and never collects general input.
-2. **Selection UX:** support moving and resizing the current selection, four-corner/edge handles, optional aspect-ratio lock, useful size presets, keyboard navigation and reliable cancellation.
+2. **Selection UX:** drawing, moving and bottom-right resizing plus explicit confirmation are now implemented in source. Add four-corner/edge handles, optional aspect-ratio lock, useful size presets, keyboard navigation and automated interaction tests.
 3. **Display support:** map coordinates correctly across all monitors and per-monitor DPI scaling. Test mixed-scale and negative-origin display layouts.
 4. **Capture pipeline:** provide validated PNG/JPEG/WebP export, crop/resize, copy-to-clipboard and optional annotation. Continue to use still capture only after explicit user action.
 5. **AI provider settings:** remove the hardcoded model identifier from the Rust request. Make model choice explicit/configurable, validate image and prompt sizes, handle provider errors safely, and retain the per-capture consent boundary. Never embed a shared provider key in the frontend or installer.
