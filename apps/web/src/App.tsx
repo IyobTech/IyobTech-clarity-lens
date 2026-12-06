@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {invoke} from '@tauri-apps/api/core';
 import {listen} from '@tauri-apps/api/event';
-import {ArrowRight,ScanSearch,Sparkles,ShieldCheck,Languages,Command,Monitor,MousePointer2,Github,Menu,X,Check,Search,BrainCircuit,LockKeyhole,Eye,FileText,Copy,KeyRound,Trash2} from 'lucide-react';
+import {ArrowRight,ScanSearch,Sparkles,ShieldCheck,Languages,Monitor,MousePointer2,Github,Menu,X,Check,Search,BrainCircuit,LockKeyhole,Eye,FileText,Copy,KeyRound,Trash2} from 'lucide-react';
 import SelectionOverlay from './SelectionOverlay';
 import DownloadCenter from './DownloadCenter';
 const features=[{icon:ScanSearch,title:'Select with precision',body:'Choose only the region you want to understand. Cancel and recapture remain part of the workflow.'},{icon:BrainCircuit,title:'Understand, not just find',body:'Turn selected visuals and extracted text into explanations, summaries, translations and follow-up answers.'},{icon:Search,title:'Search across sources',body:'Bring OCR text into web search and use supported, user-controlled visual-search workflows.'},{icon:LockKeyhole,title:'Privacy by default',body:'Keep captures local unless the user explicitly chooses to send one to a provider.'}];
