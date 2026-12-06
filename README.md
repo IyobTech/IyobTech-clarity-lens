@@ -20,7 +20,7 @@ Clarity Lens is a privacy-first Windows desktop visual exploration assistant. In
 - Tauri 2 desktop shell with Rust native commands.
 - Windows system-tray menu for opening the app, starting selection and quitting.
 - Windows upper-left corner double-right-click activation target (32 × 32 screen pixels, 500 ms double-click interval).
-- Transparent, always-on-top full-screen selection overlay with drag-to-select, visible cancel button and Escape cancellation.
+- Transparent, always-on-top full-screen selection overlay with draw, move, resize, explicit capture confirmation, visible cancellation and Escape cancellation.
 - Native still-image capture of the selected region using XCap, targeting the primary monitor.
 - Local PNG preview and explicit user-triggered PNG export.
 - Optional English OCR using Tesseract.js; OCR runs locally after its engine/language assets are obtained.
@@ -34,7 +34,7 @@ Clarity Lens is a privacy-first Windows desktop visual exploration assistant. In
 - The selection overlay currently targets the primary display. Multi-monitor selection and robust per-monitor DPI mapping are not implemented.
 - The activation gesture is currently fixed to the upper-left 32 × 32 px region; configurable zones and gesture sensitivity are not implemented.
 - A default Ctrl+Shift+Space global shortcut is registered through the official Tauri global-shortcut plugin when the desktop UI starts; user-configurable shortcut settings are not implemented yet.
-- Selection is currently drag-to-draw; moving/resizing an existing rectangle, aspect-ratio locking and adjustable presets are not implemented.
+- Selection supports drawing, moving and resizing the rectangle; aspect-ratio locking and adjustable presets are not implemented.
 - Capture output is currently PNG. JPEG/WebP export, annotation and image clipboard support are not implemented.
 - OCR currently offers English only. Afaan Oromo and Amharic OCR/localized UI are not implemented.
 - Google image search is a manual user-mediated handoff, not an automated image upload.
