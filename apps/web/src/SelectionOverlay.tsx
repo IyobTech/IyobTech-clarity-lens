@@ -2,7 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import type {PointerEvent as ReactPointerEvent} from 'react';
 import {invoke} from '@tauri-apps/api/core';
 import {getCurrentWindow} from '@tauri-apps/api/window';
-import {X, ScanSearch, Move, Maximize2, Check} from 'lucide-react';
+import {X, ScanSearch, Maximize2, Check} from 'lucide-react';
 
 type Rect = {x:number;y:number;width:number;height:number};
 type DragAction = 'draw'|'move'|'resize'|null;
