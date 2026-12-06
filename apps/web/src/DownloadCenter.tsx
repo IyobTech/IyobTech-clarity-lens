@@ -12,7 +12,7 @@ export default function DownloadCenter(){
     fetch('https://api.github.com/repos/IyobTech/IyobTech-clarity-lens/releases/latest',{headers:{Accept:'application/vnd.github+json'},signal:controller.signal})
       .then(async response=>{if(response.status===404){setStatus('coming-soon');return null;}if(!response.ok)throw new Error('Release service is temporarily unavailable.');return response.json() as Promise<Release>;})
       .then(data=>{if(!data)return;const installers=(data.assets||[]).filter(asset=>/\.(exe|msi)$/i.test(asset.name));if(installers.length===0){setStatus('coming-soon');return;}setRelease({...data,assets:installers});setStatus('available');})
-      .catch(error=>{if(error.name!=='AbortError')setStatus('error');});
+      .catch(error=>{if(!(error instanceof Error)||error.name!=='AbortError')setStatus('error');});
     return()=>controller.abort();
   },[]);
   return <section className="download-center wrap section" id="download">
