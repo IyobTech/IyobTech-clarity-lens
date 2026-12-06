@@ -1,52 +1,83 @@
 # Clarity Lens
 
-**Clarity Lens** is a privacy-first Windows desktop visual exploration assistant. Select a region of your screen and inspect it locally before deciding what to do next.
+**See it. Select it. Understand it.**
 
-> **Development status:** early prototype. The website type-checks and builds in GitHub Actions. The Tauri app has tray controls, a top-left corner double-right-click activation hook, a selection overlay, and a local still-image capture path. The Windows application has not yet been manually tested on a user's machine or published as a release.
+Clarity Lens is a privacy-first Windows desktop visual exploration assistant. Invoke the app, select a region of your screen, inspect the captured image locally, and choose whether to extract text, search, or request an AI explanation.
+
+> **Status: active development / early prototype.** This repository contains a real Tauri 2 desktop application and React interface. GitHub Actions are configured to build Windows installers, but a successful CI build is not the same as a manually verified Windows installation. No public installer release is claimed until a tagged release has actually published its assets.
+
+## Repository
+
+- `apps/web` — React + TypeScript interface, product site, capture preview, OCR and AI interaction.
+- `apps/desktop` — Tauri desktop package.
+- `apps/desktop/src-tauri` — Rust commands, Windows integration, tray and capture implementation.
+- `docs` — architecture, development and security notes.
+- `.github/workflows` — CI and tagged Windows release workflows.
 
 ## Implemented foundation
-- React + TypeScript + Vite website.
-- Tauri 2 + Rust desktop application shell.
-- Windows activation trigger: double right-click inside a 32 × 32 px target at the upper-left screen corner; no keyboard shortcut is registered.
-- System-tray menu actions to open the app, start region selection, or quit.
-- Transparent, always-on-top selection window with drag rectangle and Escape/cancel controls.
-- Native still-image capture of the selected region using XCap.
-- Local PNG preview returned to the app; no automatic upload or cloud storage.
-- Optional English OCR using Tesseract.js, with editable extracted text, copy, and user-triggered Google AI Mode handoff (save the PNG and attach it manually in Google AI Mode).
-- User-triggered PNG export of the selected local capture.
-- Opt-in OpenAI vision analysis for a selected capture, with the API key stored through Windows Credential Manager and an explicit per-capture consent checkbox.
-- GitHub Actions checks for the website and Windows desktop build.
 
-## Current capture limitations
-- The current selection window targets the primary display. Multi-monitor targeting and per-monitor DPI mapping are not yet implemented.
-- Capture uses the primary monitor's scale factor and clamps coordinates to its bounds.
-- The capture overlay is hidden before the still image is taken so it is not included in the screenshot.
-- Protected or OS-blocked surfaces are not bypassed. Capture can fail where Windows or an application blocks it.
-- OCR currently supports English in the interface. Tesseract.js downloads its WebAssembly engine and language data on first use; the selected screenshot itself is processed locally and is not uploaded.
-- OCR language packs for Afaan Oromo and Amharic, image annotation, clipboard image support, AI processing, and automatic image transfer to Google AI Mode is not implemented; Google requires the user to upload the saved image through its own interface.
+- React 18, TypeScript and Vite frontend.
+- Tauri 2 desktop shell with Rust native commands.
+- Windows system-tray menu for opening the app, starting selection and quitting.
+- Windows upper-left corner double-right-click activation target (32 × 32 screen pixels, 500 ms double-click interval).
+- Transparent, always-on-top full-screen selection overlay with drag-to-select, visible cancel button and Escape cancellation.
+- Native still-image capture of the selected region using XCap, targeting the primary monitor.
+- Local PNG preview and explicit user-triggered PNG export.
+- Optional English OCR using Tesseract.js; OCR runs locally after its engine/language assets are obtained.
+- User-mediated Google AI Mode handoff: save the capture and attach it yourself in Google's interface. Clarity Lens does not automate Google account actions or claim access to an undocumented Lens API.
+- Optional OpenAI Responses API image analysis using a user-owned key stored in Windows Credential Manager.
+- Per-capture consent before the selected image is sent to OpenAI; the request uses `store: false`.
+- GitHub Actions workflow for website checks and Windows installer build artifacts; a separate workflow publishes installer assets on version tags.
 
-## Planned capabilities
-- Multi-monitor selection and DPI-aware coordinate mapping.
-- Crop/resize, annotation, and clipboard image controls.
-- OCR and editable extracted text.
-- Google AI Mode handoff with manual, user-controlled image upload.
-- AI vision explanations and in-session follow-up questions for the selected image.
-- Explicit-save local history; optional cloud sync only with consent.
-- English, Afaan Oromo and Amharic localization.
+## Known limitations
+
+- The selection overlay currently targets the primary display. Multi-monitor selection and robust per-monitor DPI mapping are not implemented.
+- The activation gesture is currently fixed to the upper-left 32 × 32 px region; configurable zones and gesture sensitivity are not implemented.
+- A configurable global keyboard shortcut is not currently registered.
+- Selection is currently drag-to-draw; moving/resizing an existing rectangle, aspect-ratio locking and adjustable presets are not implemented.
+- Capture output is currently PNG. JPEG/WebP export, annotation and image clipboard support are not implemented.
+- OCR currently offers English only. Afaan Oromo and Amharic OCR/localized UI are not implemented.
+- Google image search is a manual user-mediated handoff, not an automated image upload.
+- AI model selection, voice input, cloud history, Supabase authentication/sync, and a complete user settings dashboard are not implemented.
+- Capture is limited by operating-system and application restrictions. Protected surfaces are not bypassed.
+- The application has not been claimed as tested on physical Windows 10 and Windows 11 devices. See [implementation status](docs/IMPLEMENTATION-STATUS.md).
 
 ## Development
+
 See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for prerequisites and commands.
 
-## Privacy and security
-- No continuous screen recording, keylogging, or covert monitoring.
-- A capture begins only after the user invokes Clarity Lens and selects a region.
-- Captures remain in the local app session unless the user later chooses an export or external action.
-- Do not bypass protected surfaces or exam/proctoring controls.
-- Never place provider secrets in frontend code, Git history, or installers.
-- The current Windows OpenAI integration stores the user's key in Windows Credential Manager and sends an image only after the user checks the consent box and presses Analyze. Requests use the Responses API with store=false.
-- Optional cloud history must remain opt-in and protected by row-level security.
+Typical commands from the repository root:
 
-See [docs/SECURITY.md](docs/SECURITY.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+```bash
+npm install
+npm run dev:web
+npm run typecheck
+npm run build
+```
+
+On Windows with Rust, Microsoft C++ Build Tools and WebView2 installed:
+
+```bash
+npm run tauri:dev
+npm run tauri:build
+```
+
+## Privacy and security
+
+- No continuous screen recording or covert capture is intended.
+- A still capture begins only after the user invokes Clarity Lens and selects a region.
+- Captures remain in the local app session unless the user explicitly exports them or chooses an external AI/search action.
+- The optional OpenAI action transmits the selected image only after the user gives explicit per-capture consent.
+- The user-owned OpenAI key is stored using Windows Credential Manager, not in frontend source or a committed environment file.
+- No attempt is made to bypass protected application surfaces, exam environments, screen-recording restrictions or operating-system security controls.
+- Optional future cloud history must remain opt-in and protected by per-user access controls/RLS.
+
+See [docs/SECURITY.md](docs/SECURITY.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [implementation status](docs/IMPLEMENTATION-STATUS.md).
+
+## Releases
+
+The Download Center must show a download only after a real GitHub Release contains a verified Windows installer asset. Until then, the honest state is **Coming Soon**. CI artifacts are temporary workflow outputs, not public product releases.
 
 ## License
-No license has been selected yet. All rights reserved until a license file is added.
+
+No license has been selected yet. All rights reserved until a license file is added. Third-party projects and dependencies retain their own licenses.
