@@ -28,7 +28,7 @@ export default function SelectionOverlay(){
     return {x:Math.max(0,Math.min(event.clientX-(bounds?.left??0),bounds?.width??window.innerWidth)),y:Math.max(0,Math.min(event.clientY-(bounds?.top??0),bounds?.height??window.innerHeight))};
   };
   const start=(event:ReactPointerEvent<HTMLDivElement>)=>{
-    if((event.target as HTMLElement).closest('button'))return;
+    if((event.target as HTMLElement).closest('button,.selection-rect'))return;
     event.currentTarget.setPointerCapture(event.pointerId);
     const p=point(event);
     action.current='draw';origin.current=p;initialRect.current=null;
