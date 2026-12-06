@@ -8,7 +8,7 @@ Clarity Lens is a privacy-first Windows desktop visual exploration assistant. In
 
 ## Repository
 
-- `apps/web` — React + TypeScript interface, product site, capture preview, OCR and AI interaction.
+- `apps/web` — React + TypeScript interface, hostable product site, release-aware Windows download center, capture preview, OCR and AI interaction.
 - `apps/desktop` — Tauri desktop package.
 - `apps/desktop/src-tauri` — Rust commands, Windows integration, tray and capture implementation.
 - `docs` — architecture, development and security notes.
@@ -33,7 +33,7 @@ Clarity Lens is a privacy-first Windows desktop visual exploration assistant. In
 
 - The selection overlay currently targets the primary display. Multi-monitor selection and robust per-monitor DPI mapping are not implemented.
 - The activation gesture is currently fixed to the upper-left 32 × 32 px region; configurable zones and gesture sensitivity are not implemented.
-- A configurable global keyboard shortcut is not currently registered.
+- A default Ctrl+Shift+Space global shortcut is registered through the official Tauri global-shortcut plugin when the desktop UI starts; user-configurable shortcut settings are not implemented yet.
 - Selection is currently drag-to-draw; moving/resizing an existing rectangle, aspect-ratio locking and adjustable presets are not implemented.
 - Capture output is currently PNG. JPEG/WebP export, annotation and image clipboard support are not implemented.
 - OCR currently offers English only. Afaan Oromo and Amharic OCR/localized UI are not implemented.
@@ -74,9 +74,9 @@ npm run tauri:build
 
 See [docs/SECURITY.md](docs/SECURITY.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [implementation status](docs/IMPLEMENTATION-STATUS.md).
 
-## Releases
+## Website hosting and downloads
 
-The Download Center must show a download only after a real GitHub Release contains a verified Windows installer asset. Until then, the honest state is **Coming Soon**. CI artifacts are temporary workflow outputs, not public product releases.
+The Vite website in `apps/web` is a static frontend and can be hosted on a static web host after `npm run build --workspace @clarity-lens/web`. The Download Center checks the public GitHub Releases API and displays only `.exe`/`.msi` assets attached to the latest published release. If no release or installer exists, it displays a Coming Soon state and links to the releases page. CI artifacts are temporary workflow outputs, not public product releases. A hosted website does not make native desktop capture available inside a browser; screen capture remains a desktop-app feature subject to OS/application permissions.
 
 ## License
 
